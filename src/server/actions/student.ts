@@ -350,7 +350,7 @@ export async function submitContactAction(_: ActionResult, fd: FormData): Promis
     const d = contactSchema.parse(Object.fromEntries(fd));
     await db.contactMessage.create({ data: { name: d.name, email: d.email, subject: d.subject || null, message: d.message } });
     const general = await getSetting("site.general");
-    await sendEmail({ to: general.contactEmail, ...contactNotificationEmail(d.name, d.email, d.subject ?? "", d.message) });
+    if (general.contactEmail) await sendEmail({ to: general.contactEmail, ...contactNotificationEmail(d.name, d.email, d.subject ?? "", d.message) });
     return { ok: true, message: "Thank you! We will get back to you soon." };
   } catch (e) {
     return toActionError(e);

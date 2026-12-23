@@ -57,12 +57,7 @@ export const zCheckbox = z
 export const zInt = (min = 0, max = 1_000_000_000) => z.coerce.number().int().min(min).max(max);
 export const zLines = z.string().optional().transform((v) => (v ?? "").split("\n").map((s) => s.trim()).filter(Boolean));
 export const zCsv = z.string().optional().transform((v) => (v ?? "").split(",").map((s) => s.trim()).filter(Boolean));
-export const zEmail = z.string().trim().toLowerCase().email("Enter a valid email address").max(200);
-export const zPassword = z
-  .string()
-  .min(10, "Use at least 10 characters")
-  .max(128)
-  .refine((p) => /[a-zA-Z]/.test(p) && /\d/.test(p), "Include at least one letter and one number");
+export { zEmail, zPassword } from "@/lib/validation";
 /** Rupees in a form -> paise */
 export const zRupees = z.coerce.number().min(0).max(10_000_000).transform((v) => Math.round(v * 100));
 export const zSlug = z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens").max(80);

@@ -7,6 +7,17 @@ courses, lessons, videos, scripture texts, pricing and the website.
 **Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · PostgreSQL + Prisma · Auth.js v5 ·
 Mux / Cloudflare Stream / S3 (R2) video · S3/R2 file storage · Razorpay · Resend · Vercel.
 
+## Put it online
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsinghprabhdeep1469-spec%2FHari-Har&project-name=gurukul&repository-name=gurukul&env=ADMIN_EMAIL%2CADMIN_PASSWORD&envDescription=The%20email%20and%20a%20new%20password%20%2810%2B%20characters%2C%20with%20letters%20and%20numbers%29%20you%20will%20sign%20in%20to%20Gurukul%20with.&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
+
+Works from a phone. Sign in to Vercel with GitHub, add the free Neon database when asked (choose **Singapore**, the
+nearest region to India), then type the email and password you want to manage the site with. The database, your
+administrator account and a set of draft course outlines are created for you. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+Payments, email, video and file uploads can be connected later, one at a time. Until then the site says "opens soon"
+in those places instead of failing.
+
 ## Features
 
 **Learners**
@@ -48,7 +59,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open http://localhost:3000. Demo accounts created by the seed (change these before any real use):
+Open http://localhost:3000. Demo accounts created by the local seed (it refuses to run against a remote database):
 
 | Role | Email | Password |
 |---|---|---|

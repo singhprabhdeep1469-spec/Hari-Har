@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site-url";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/guards";
@@ -19,5 +20,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const ext = res.storageKey.split(".").pop();
   const name = `${res.title.replace(/[^\w\- ]/g, "").slice(0, 60) || "resource"}.${ext}`;
   const signed = await storage().signedDownloadUrl(res.storageKey, 300, res.isDownloadable ? name : undefined);
-  return NextResponse.redirect(new URL(signed, process.env.APP_URL ?? "http://localhost:3000"));
+  return NextResponse.redirect(new URL(signed, siteUrl()));
 }

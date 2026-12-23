@@ -1,5 +1,6 @@
 import type { NextAuthConfig } from "next-auth";
 import type { Role } from "@prisma/client";
+import { authSecret } from "@/lib/site-url";
 
 /**
  * Edge-safe Auth.js configuration (no DB, no bcrypt). Used by middleware for coarse route protection.
@@ -9,6 +10,7 @@ export const authConfig = {
   pages: { signIn: "/login", error: "/login" },
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
   trustHost: true,
+  secret: authSecret(),
   providers: [],
   callbacks: {
     authorized({ auth, request }) {

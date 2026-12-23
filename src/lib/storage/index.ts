@@ -23,6 +23,10 @@ export interface StorageProvider {
 
 export const LOCAL_STORAGE_ROOT = path.join(process.cwd(), "storage");
 
+/** Vercel has no lasting disk, so files need S3/R2 there. */
+export const uploadsUnavailable = () => env().STORAGE_PROVIDER === "local" && Boolean(process.env.VERCEL);
+export const UPLOADS_MESSAGE = "Uploads are not connected yet. Add file storage first (docs/DEPLOYMENT.md, step 4).";
+
 /** HMAC helpers used by the local provider (and local video) for signed, expiring URLs. */
 export function signPayload(payload: string) {
   return createHmac("sha256", env().AUTH_SECRET).update(payload).digest("base64url");

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/misc";
 import { cn, formatPrice } from "@/lib/utils";
 
-export function PricingCards({ plans }: { plans: Plan[] }) {
+export function PricingCards({ plans, paymentsOpen }: { plans: Plan[]; paymentsOpen: boolean }) {
   return (
     <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
       <div className="flex flex-col rounded-2xl border border-sand bg-parchment p-7">
@@ -35,7 +35,11 @@ export function PricingCards({ plans }: { plans: Plan[] }) {
               <li key={f} className="flex gap-2"><Check className={cn("mt-0.5 size-4 shrink-0", p.isHighlighted ? "text-gold-300" : "text-emerald-700")} />{f}</li>
             ))}
           </ul>
-          <Button asChild variant={p.isHighlighted ? "gold" : "default"} className="mt-8"><Link href={`/checkout?plan=${p.id}`}>Choose {p.name}</Link></Button>
+          {paymentsOpen ? (
+            <Button asChild variant={p.isHighlighted ? "gold" : "default"} className="mt-8"><Link href={`/checkout?plan=${p.id}`}>Choose {p.name}</Link></Button>
+          ) : (
+            <Button variant={p.isHighlighted ? "gold" : "default"} className="mt-8" disabled>Opens soon</Button>
+          )}
         </div>
       ))}
     </div>

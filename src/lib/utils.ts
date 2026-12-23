@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { siteUrl } from "@/lib/site-url";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -66,8 +67,7 @@ export const LEVEL_LABEL: Record<string, string> = {
 };
 
 export function absoluteUrl(path = "/") {
-  const base = process.env.APP_URL ?? "http://localhost:3000";
-  return new URL(path, base).toString();
+  return new URL(path, siteUrl()).toString();
 }
 
 /** Parse "1:02:05", "2:05" or "125" into seconds. Returns null when invalid. */

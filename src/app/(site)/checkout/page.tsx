@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Check, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
+import { paymentsOpen } from "@/lib/env";
 import { requireUser } from "@/lib/auth/guards";
 import { CheckoutError, quote } from "@/lib/payments/checkout";
 import { getCourseAccess } from "@/lib/access";
@@ -47,6 +48,15 @@ export default async function CheckoutPage({ searchParams }: { searchParams: SP 
 
   const info = await describe(kind, id);
   if (!info) notFound();
+  if (!paymentsOpen()) {
+    return (
+      <div className="container-page py-24 text-center">
+        <h1 className="font-display text-4xl text-maroon-800">Enrolment opens soon</h1>
+        <p className="mt-3 text-muted">Paid courses and memberships are not on sale yet. You have not been charged.</p>
+        <Button asChild className="mt-6"><Link href={info.back}>Go back</Link></Button>
+      </div>
+    );
+  }
   let initial;
   try {
     const q = await quote(user.id, { kind, id });

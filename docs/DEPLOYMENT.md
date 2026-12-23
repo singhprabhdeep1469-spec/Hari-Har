@@ -4,17 +4,33 @@ The reference setup is **Vercel** (app and cron) + **managed PostgreSQL** (Neon,
 **Mux or Cloudflare Stream** (video) + **Cloudflare R2 or S3** (files) + **Razorpay** + **Resend**.
 Any Node.js host that can run `next start` works the same way.
 
-## 1. Database
-1. Create a Postgres 14+ database. Use a **pooled** connection string for the app if your provider offers one
-   (Neon: the `-pooler` host; Supabase: the transaction pooler on port 6543 with `?pgbouncer=true`).
-2. Apply migrations from your machine or CI, using the direct (non-pooled) URL:
-   ```bash
-   DATABASE_URL="<direct url>" npx prisma migrate deploy
-   ```
-3. Optional: `npm run db:seed` gives you the categories, plans and demo courses to start from. If you seed,
-   **immediately change or deactivate the demo accounts** (Admin → Students), or create your own admin first and deactivate them.
-   To create a first admin without the seed, register normally, then run in SQL:
-   `UPDATE "User" SET role='ADMIN' WHERE email='you@example.com';`
+## Quick start (works from a phone)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsinghprabhdeep1469-spec%2FHari-Har&project-name=gurukul&repository-name=gurukul&env=ADMIN_EMAIL%2CADMIN_PASSWORD&envDescription=The%20email%20and%20a%20new%20password%20%2810%2B%20characters%2C%20with%20letters%20and%20numbers%29%20you%20will%20sign%20in%20to%20Gurukul%20with.&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
+
+1. Sign in to Vercel with GitHub. Vercel makes its own copy of this repository, called `gurukul`, in your GitHub
+   account, and publishes from that copy. Later code changes go to the copy.
+2. When it asks for a database, accept Neon, pick the **Free** plan and the **Singapore** region (`vercel.json` runs the
+   app in Singapore too, so the two sit next to each other).
+3. Fill in `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10+ characters, letters and numbers), then press **Deploy**.
+4. Open `/login` on the new address and sign in. Your dashboard is at `/admin`.
+
+Each production build runs `npm run vercel-build`, which applies migrations, creates the first administrator, and fills an
+empty database with categories, FAQs and draft course outlines (`prisma/setup.ts`). It never adds demo accounts, sample
+teachers or testimonials, and never changes existing content.
+
+**What works straight away:** the public site, admin, writing and publishing courses, the scripture library, free courses.
+**What waits for a service:** see step 4 below.
+
+**Forgot the admin password before email is connected?** Set a new `ADMIN_PASSWORD` and `ADMIN_RESET=1` in Vercel, redeploy,
+then delete `ADMIN_RESET`.
+
+**Plan:** Vercel's free Hobby plan is for personal, non-commercial use. Move to a paid plan before you sell courses.
+
+## 1. Database (only if you set things up by hand)
+1. Create a Postgres 14+ database and set `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct, used for migrations).
+   Neon and the Vercel integration provide both.
+2. Vercel runs the setup during the build. On another host run `npx tsx prisma/setup.ts` with the same variables.
 
 ## 2. Vercel project
 1. Import the repository. Framework preset: Next.js. The build command `npm run build` already runs `prisma generate`.
@@ -23,13 +39,14 @@ Any Node.js host that can run `next start` works the same way.
 | Variable | Value |
 |---|---|
 | `DATABASE_URL` | pooled connection string |
-| `AUTH_SECRET` | `openssl rand -base64 32`, unique per environment |
-| `APP_URL` | `https://your-domain.com` (no trailing slash). Enables HSTS and `upgrade-insecure-requests` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | first administrator, used only while no administrator exists |
+| `AUTH_SECRET` | optional: `openssl rand -base64 32`. Without it, sessions are signed with a key derived from `DATABASE_URL` |
+| `APP_URL` | optional on Vercel (defaults to the project's production address). Set it for a custom domain: `https://your-domain.com`, no trailing slash. Enables HSTS and `upgrade-insecure-requests` |
 | `AUTH_TRUST_HOST` | `true` |
 | `VIDEO_PROVIDER` | `mux` or `cloudflare` (+ their keys) |
 | `STORAGE_PROVIDER` | `s3` (+ `S3_*`) |
-| `PAYMENT_PROVIDER` | `razorpay` (+ `RAZORPAY_*`). `dev` is refused in production |
-| `EMAIL_PROVIDER` | `resend` (+ `RESEND_API_KEY`, `EMAIL_FROM`) |
+| `PAYMENT_PROVIDER` | leave empty: `off` until both Razorpay keys are set, then `razorpay`. `dev` is refused in production |
+| `EMAIL_PROVIDER` | leave empty: turns on when `RESEND_API_KEY` is set (+ `EMAIL_FROM`) |
 | `CRON_SECRET` | random string of 16+ characters |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | optional |
 | `GST_PERCENT` | `0` for tax-inclusive prices, or e.g. `18` |
@@ -49,7 +66,18 @@ Any Node.js host that can run `next start` works the same way.
 All webhooks verify signatures and are recorded in the `WebhookEvent` table, so a retried delivery is processed only once.
 A failed processing attempt returns HTTP 500, which makes the provider retry.
 
-## 4. Scheduled job
+## 4. Connecting services later
+| Service | Until it is connected |
+|---|---|
+| Google sign-in or Resend | Learners cannot create accounts; the sign-up page says so. Either one opens sign-up |
+| Razorpay | Prices show, and the buy buttons say "opens soon" |
+| S3 / Cloudflare R2 | No image, PDF, audio or caption uploads. Courses use the built-in cover art |
+| Mux / Cloudflare Stream | No video uploads. Lessons can hold text and scripture |
+| `CRON_SECRET` | The daily membership clean-up does not run (only needed once you sell memberships) |
+
+Add the variables in Vercel → Settings → Environment Variables, then redeploy. SETUP.md has the steps for each service.
+
+## 5. Scheduled job
 `vercel.json` schedules `/api/cron/subscriptions` daily. It expires lapsed memberships, sends 3-day renewal reminders and
 prunes rate-limit rows. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically once `CRON_SECRET` is set.
 On another host, call it daily:
@@ -58,12 +86,12 @@ curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://your-domain.com/api/cr
 ```
 Access checks never depend on this job: an expired period is denied in real time. The job only tidies statuses and sends reminders.
 
-## 5. Go-live checklist
+## 6. Go-live checklist
 - [ ] Razorpay **live** keys, and a webhook created in live mode (test and live webhooks are separate)
 - [ ] One real low-value purchase, then a refund from Admin → Orders: confirm access is granted, then removed
 - [ ] Resend domain verified; a password-reset email arrives
 - [ ] Upload a video in Admin → Video library and confirm it reaches "Ready" (webhook working)
-- [ ] Demo accounts removed or deactivated; your admin uses a strong password
+- [ ] Your admin account uses a strong password
 - [ ] Placeholder scripture content replaced or unpublished (the library flags placeholders)
 - [ ] Settings → homepage text, contact email and social links updated
 - [ ] Legal pages (`/privacy`, `/terms`) reviewed by you. The provided text is a starting template.

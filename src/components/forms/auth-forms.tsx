@@ -55,7 +55,7 @@ export function RegisterForm() {
       <div className="rounded-2xl border border-sand bg-parchment p-6 text-center">
         <p className="font-display text-2xl text-maroon-800">Check your inbox 📿</p>
         <p className="mt-2 text-sm text-muted">{state.message}</p>
-        <p className="mt-2 text-xs text-muted">In development mode the link is printed in the server console.</p>
+        {process.env.NODE_ENV !== "production" ? <p className="mt-2 text-xs text-muted">In development mode the link is printed in the server console.</p> : null}
         <Button asChild variant="outline" className="mt-5"><Link href="/login">Go to sign in</Link></Button>
       </div>
     );

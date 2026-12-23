@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Award, BarChart3, CheckCircle2, Clock, Download, Globe, Lock, MessageSquare, PlayCircle, Users } from "lucide-react";
+import { paymentsOpen } from "@/lib/env";
 import { db } from "@/lib/db";
 import { auth } from "@/auth";
 import { getCourseAccess } from "@/lib/access";
@@ -118,7 +119,7 @@ export default async function CoursePage({ params }: Props) {
                           <span className="font-display text-4xl text-maroon-800">{formatPrice(course.price, course.currency)}</span>
                           {course.compareAtPrice ? <span className="text-sm text-muted line-through">{formatPrice(course.compareAtPrice, course.currency)}</span> : null}
                         </p>
-                        <Button asChild size="lg" className="w-full"><Link href={`/checkout?course=${course.id}`}>Buy this course</Link></Button>
+                        {paymentsOpen() ? <Button asChild size="lg" className="w-full"><Link href={`/checkout?course=${course.id}`}>Buy this course</Link></Button> : <Button size="lg" className="w-full" disabled>Enrolment opens soon</Button>}
                         {course.includedInSubscription ? <p className="text-center text-xs text-muted">or <Link href="/pricing" className="text-saffron-700 underline">get it with membership</Link></p> : null}
                       </>
                     ) : course.accessType === "SUBSCRIPTION" ? (

@@ -8,9 +8,9 @@ export const SETTING_DEFAULTS = {
   "site.general": {
     siteName: "Gurukul",
     tagline: "A digital Gurukul for Vedic learning",
-    contactEmail: "namaste@example.com",
-    contactPhone: "+91 00000 00000",
-    address: "Bengaluru, India",
+    contactEmail: "",
+    contactPhone: "",
+    address: "",
     socials: { youtube: "", instagram: "", facebook: "" },
   },
   "home.hero": {
@@ -21,12 +21,8 @@ export const SETTING_DEFAULTS = {
     primaryCta: { label: "Explore courses", href: "/courses" },
     secondaryCta: { label: "View membership", href: "/pricing" },
   },
-  "home.stats": [
-    { label: "Hours of guided video", value: "300+" },
-    { label: "Structured courses", value: "40+" },
-    { label: "Scripture texts with meanings", value: "1,000+" },
-    { label: "Learners worldwide", value: "Growing" },
-  ],
+  /** Extra figures an admin adds. Hours, courses and lessons are always counted live. */
+  "home.stats": [] as { label: string; value: string }[],
   "home.why": [
     { icon: "BookOpenText", title: "Authentic, structured learning", body: "Courses follow the traditional order of study — from pronunciation and svara to meaning and application." },
     { icon: "AudioLines", title: "Pronunciation first", body: "Every chant includes Devanagari, transliteration and pronunciation notes so you learn it correctly from day one." },

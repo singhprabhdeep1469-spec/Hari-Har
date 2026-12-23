@@ -1,6 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
-import { env } from "@/lib/env";
+import { emailReady, env } from "@/lib/env";
 
 export type EmailMessage = { to: string | string[]; subject: string; html: string; text: string };
 
@@ -39,6 +39,11 @@ export function emailProvider(): EmailProvider {
 }
 
 export async function sendEmail(message: EmailMessage) {
+  // Never print live messages to the logs: they can hold password-reset links.
+  if (!emailReady()) {
+    console.warn(`[email] not sent, no email service is connected: "${message.subject}"`);
+    return false;
+  }
   try {
     await emailProvider().send(message);
     return true;

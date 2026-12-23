@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { assertPermission, assertUser } from "@/lib/auth/guards";
-import { buildKey, sniffMatches, storage, UPLOAD_RULES } from "@/lib/storage";
+import { buildKey, sniffMatches, storage, UPLOAD_RULES, UPLOADS_MESSAGE, uploadsUnavailable } from "@/lib/storage";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
 import { handleApiError, jsonError } from "@/lib/api";
@@ -29,6 +29,7 @@ export async function POST(req: Request) {
     const cfg = KINDS[kind];
     const user = cfg.permission ? await assertPermission(cfg.permission) : await assertUser();
     await enforceRateLimit(`upload:${user.id}`, 60, 3600);
+    if (uploadsUnavailable()) return jsonError(503, UPLOADS_MESSAGE);
     const file = form.get("file");
     if (!(file instanceof File)) return jsonError(400, "No file provided");
     const rule = UPLOAD_RULES[cfg.rule];

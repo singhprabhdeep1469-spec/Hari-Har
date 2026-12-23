@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, Tiro_Devanagari_Sanskrit } from "next/font/google";
 import { Toaster } from "sonner";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-cormorant", display: "swap" });
 const tiro = Tiro_Devanagari_Sanskrit({ subsets: ["devanagari", "latin"], weight: "400", style: ["normal", "italic"], variable: "--font-tiro", display: "swap" });
 
-const base = process.env.APP_URL ?? "http://localhost:3000";
+const base = siteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(base),

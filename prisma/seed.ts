@@ -33,7 +33,15 @@ async function makeSamplePdf(title: string) {
   return Buffer.from(await pdf.save());
 }
 
+/** The demo accounts have published passwords, so the demo data is only for a database on this computer. */
+function assertLocalDatabase() {
+  const host = new URL(process.env.DATABASE_URL ?? "postgresql://missing").hostname;
+  if (["localhost", "127.0.0.1", "[::1]", "db", "postgres"].includes(host)) return;
+  throw new Error(`Refusing to add demo accounts to a remote database (${host}). For a live site run: npx tsx prisma/setup.ts`);
+}
+
 async function main() {
+  assertLocalDatabase();
   console.log("🌱 Seeding Gurukul demo data…");
 
   // ── Users ──

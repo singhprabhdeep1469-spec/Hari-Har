@@ -55,7 +55,7 @@ export async function SiteFooter() {
       <div className="border-t border-ivory/10">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-ivory/50 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {general.siteName}. All rights reserved.</p>
-          <p>{general.contactEmail} · {general.address}</p>
+          <p>{[general.contactEmail, general.address].filter(Boolean).join(" · ")}</p>
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 import "server-only";
 import type { OrderItemKind, User } from "@prisma/client";
 import { db } from "@/lib/db";
-import { env } from "@/lib/env";
+import { env, paymentsOpen } from "@/lib/env";
 import { paymentProvider } from "./index";
 import { DevPaymentProvider } from "./dev";
 import { computeTotals, evaluateCoupon, orderNumber } from "./pricing";
@@ -57,7 +57,7 @@ export async function startCheckout(user: User, item: CheckoutItem, couponCode?:
     if (owned && (!owned.expiresAt || owned.expiresAt > new Date())) throw new CheckoutError("You already have access to this course.");
   }
 
-  const provider = paymentProvider();
+  if (q.total > 0 && !paymentsOpen()) throw new CheckoutError("Enrolment for paid courses opens soon. Please check back.");
   const order = await db.order.create({
     data: {
       number: orderNumber(),
@@ -68,7 +68,7 @@ export async function startCheckout(user: User, item: CheckoutItem, couponCode?:
       tax: q.tax,
       total: q.total,
       couponId: q.couponId,
-      provider: q.total === 0 ? "free" : provider.id,
+      provider: q.total === 0 ? "free" : env().PAYMENT_PROVIDER,
       items: {
         create: {
           kind: q.item.kind,
@@ -89,6 +89,7 @@ export async function startCheckout(user: User, item: CheckoutItem, couponCode?:
     return { provider: "free", orderId: order.id };
   }
 
+  const provider = paymentProvider();
   const po = await provider.createOrder({ orderId: order.id, orderNumber: order.number, amount: order.total, currency: order.currency });
   await db.order.update({ where: { id: order.id }, data: { providerOrderId: po.providerOrderId } });
 

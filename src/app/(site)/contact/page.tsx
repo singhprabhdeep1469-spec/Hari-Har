@@ -14,9 +14,9 @@ export default async function ContactPage() {
         <h1 className="mt-2 font-display text-5xl font-semibold text-maroon-800">We would love to hear from you</h1>
         <p className="mt-4 text-muted">Questions about a course, your membership or teaching with us? Write to us and we will reply within two working days.</p>
         <ul className="mt-8 space-y-4 text-sm">
-          <li className="flex items-center gap-3"><Mail className="size-5 text-gold-600" />{g.contactEmail}</li>
-          <li className="flex items-center gap-3"><Phone className="size-5 text-gold-600" />{g.contactPhone}</li>
-          <li className="flex items-center gap-3"><MapPin className="size-5 text-gold-600" />{g.address}</li>
+          {g.contactEmail ? <li className="flex items-center gap-3"><Mail className="size-5 text-gold-600" />{g.contactEmail}</li> : null}
+          {g.contactPhone ? <li className="flex items-center gap-3"><Phone className="size-5 text-gold-600" />{g.contactPhone}</li> : null}
+          {g.address ? <li className="flex items-center gap-3"><MapPin className="size-5 text-gold-600" />{g.address}</li> : null}
         </ul>
       </div>
       <ContactForm />

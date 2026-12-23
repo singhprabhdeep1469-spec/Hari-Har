@@ -11,7 +11,8 @@ import { sendEmail } from "@/lib/email";
 import { passwordResetEmail, verificationEmail } from "@/lib/email/templates";
 import { clientIp, enforceRateLimit } from "@/lib/rate-limit";
 import { absoluteUrl } from "@/lib/utils";
-import { type ActionResult, toActionError, zEmail, zPassword } from "@/lib/actions";
+import { type ActionResult, toActionError, UserFacingError, zEmail, zPassword } from "@/lib/actions";
+import { emailReady } from "@/lib/env";
 import { assertUser } from "@/lib/auth/guards";
 
 function safeCallback(url: unknown) {
@@ -30,6 +31,7 @@ const registerSchema = z
 
 export async function registerAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   try {
+    if (!emailReady()) throw new UserFacingError("Sign-up by email opens soon.");
     const ip = await clientIp();
     await enforceRateLimit(`register:${ip}`, 5, 3600);
     const data = registerSchema.parse(Object.fromEntries(fd));
@@ -107,6 +109,7 @@ export async function verifyEmailToken(token: string) {
 
 export async function forgotPasswordAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   try {
+    if (!emailReady()) throw new UserFacingError("Password reset by email is not available yet. Please use the contact page.");
     const email = zEmail.parse(fd.get("email"));
     const ip = await clientIp();
     await enforceRateLimit(`forgot:ip:${ip}`, 10, 3600);

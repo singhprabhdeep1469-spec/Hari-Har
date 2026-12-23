@@ -19,7 +19,7 @@ export async function saveGeneralSettings(_: ActionResult<unknown>, fd: FormData
     const d = z.object({
       siteName: z.string().trim().min(1).max(80),
       tagline: z.string().trim().max(200),
-      contactEmail: z.string().trim().email(),
+      contactEmail: z.union([z.literal(""), z.string().trim().email()]),
       contactPhone: z.string().trim().max(40),
       address: z.string().trim().max(200),
       youtube: z.union([z.string().url(), z.literal("")]),

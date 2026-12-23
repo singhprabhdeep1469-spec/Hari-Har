@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
+import { siteUrl } from "./src/lib/site-url";
 
 const isDev = process.env.NODE_ENV !== "production";
 // HTTPS-only directives are skipped when the site itself is served over http (e.g. `next start` on localhost).
-const isHttps = !isDev && (process.env.APP_URL ?? "").startsWith("https://");
+const isHttps = !isDev && siteUrl().startsWith("https://");
 
 function origin(u?: string) {
   try {
